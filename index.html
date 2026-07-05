@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random Number Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101214;
+      --panel: #1b1f24;
+      --text: #f5f7fa;
+      --muted: #a6b0bd;
+      --accent: #35c989;
+      --accent-dark: #1f8f64;
+      --border: #303843;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(53, 201, 137, 0.18), transparent 28rem),
+        linear-gradient(135deg, #101214 0%, #15191f 52%, #0e1217 100%);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    main {
+      width: min(92vw, 520px);
+      padding: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(27, 31, 36, 0.9);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(1.35rem, 2.8vw, 2rem);
+      font-weight: 700;
+    }
+
+    .number {
+      min-height: 92px;
+      display: grid;
+      place-items: center;
+      margin: 0 0 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0c0f12;
+      color: var(--accent);
+      font-family: "Courier New", Courier, monospace;
+      font-size: clamp(3rem, 16vw, 5.4rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .status {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-width: 124px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: #07120d;
+      background: var(--accent);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      color: var(--text);
+      background: #27303a;
+      border: 1px solid var(--border);
+    }
+
+    button:hover {
+      background: #46dfa0;
+    }
+
+    button.secondary:hover {
+      background: #333d49;
+    }
+
+    @media (max-width: 420px) {
+      main {
+        padding: 24px 18px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Random Number Generator</h1>
+    <div class="number" id="number" aria-live="polite">000000</div>
+    <p class="status" id="status">Generating one 6-digit number every 2 seconds.</p>
+    <div class="controls">
+      <button type="button" id="toggle">Pause</button>
+      <button type="button" class="secondary" id="generateNow">Generate Now</button>
+    </div>
+  </main>
+
+  <script>
+    const numberDisplay = document.getElementById("number");
+    const statusDisplay = document.getElementById("status");
+    const toggleButton = document.getElementById("toggle");
+    const generateNowButton = document.getElementById("generateNow");
+
+    let timerId = null;
+    let isRunning = true;
+
+    function generateSixDigitNumber() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function updateNumber() {
+      numberDisplay.textContent = generateSixDigitNumber();
+    }
+
+    function startGenerator() {
+      updateNumber();
+      timerId = window.setInterval(updateNumber, 2000);
+      isRunning = true;
+      toggleButton.textContent = "Pause";
+      statusDisplay.textContent = "Generating one 6-digit number every 2 seconds.";
+    }
+
+    function stopGenerator() {
+      window.clearInterval(timerId);
+      timerId = null;
+      isRunning = false;
+      toggleButton.textContent = "Resume";
+      statusDisplay.textContent = "Paused.";
+    }
+
+    toggleButton.addEventListener("click", () => {
+      if (isRunning) {
+        stopGenerator();
+      } else {
+        startGenerator();
+      }
+    });
+
+    generateNowButton.addEventListener("click", updateNumber);
+
+    startGenerator();
+  </script>
+</body>
+</html>
